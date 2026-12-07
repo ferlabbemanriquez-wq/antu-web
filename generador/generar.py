@@ -538,8 +538,9 @@ def pag_contacto():
 <section class="sec sec--alt"><div class="envoltura angosto dos"><div><h2>Dirección</h2><address><p>{e(C.DIRECCION)}</p></address><p>{e(C.COMO_LLEGAR)}</p>
 <p>{enlace('Ver nuestra ficha en Google: reseñas y cómo llegar', C.FICHA_GOOGLE)}</p></div><div><h2>Horario</h2><ul class="lista">{horario}</ul>
 <p><a class="enlace" href="tel:+56920957570">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>
-<section class="sec"><div class="envoltura"><h2>Mapa</h2><div class="mapa"><iframe src="{e(mapa)}" title="Mapa de Clínica Antü en Google Maps" width="600" height="400"
-loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div></section>"""
+<section class="sec"><div class="envoltura"><h2>Mapa</h2>
+<div class="mapa" data-mapa="{e(mapa)}"><p>El mapa lo entrega Google y puede guardar cookies suyas, por eso se carga solo si lo pides.</p>
+<div class="acciones"><button class="enlace" type="button" data-mapa-cargar>Mostrar el mapa de Google</button>{enlace('Abrir la ficha en Google Maps', C.FICHA_GOOGLE)}</div></div></div></section>"""
     pagina("/contacto/", "Contacto y horario | Clínica Antü, Providencia", "Dirección, horario, teléfono y WhatsApp de Clínica Antü en Los Conquistadores 2251, Providencia.",
            cuerpo, [migas_ld([("Inicio", "/"), ("Contacto", "/contacto/")])], "/contacto/")
 
