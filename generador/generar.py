@@ -148,7 +148,8 @@ def pie():
 <a href="tel:+56920957570">{C.TELEFONO}</a><br><a href="mailto:{C.CORREO}">{C.CORREO}</a></address>
 <ul>{horario}</ul><p>{e(C.SEREMI)}</p></div>{listas}
 </div><div class="envoltura pie__legal"><a href="/nosotros/">Nosotros</a> · <a href="/faq/">Preguntas frecuentes</a> ·
-<a href="/política-de-privacidad/">Política de privacidad</a> · <a href="{C.INSTAGRAM}" rel="noopener">Instagram</a></div></footer>"""
+<a href="/política-de-privacidad/">Política de privacidad</a> · <a href="/política-de-cookies/">Política de cookies</a> ·
+<button type="button" data-cookies>Preferencias de cookies</button> · <a href="{C.INSTAGRAM}" rel="noopener">Instagram</a></div></footer>"""
 
 
 def faq_html(preguntas, titulo="Preguntas frecuentes"):
@@ -516,6 +517,28 @@ def pag_privacidad():
     pagina("/política-de-privacidad/", "Política de privacidad | Clínica Antü", "Cómo Clínica Antü recopila, usa y protege tus datos personales.", cuerpo)
 
 
+def pag_cookies():
+    migas = [("Inicio", "/"), ("Política de cookies", "/política-de-cookies/")]
+    filas = "".join(f"<li><h3>{e(n)}</h3><p>{e(t)}. De {e(q)}. {e(f)} Duración: {e(d)}</p></li>" for n, q, t, f, d in C.COOKIES)
+    terceros = "".join(f"<li><h3>{e(n)}</h3><p>De {e(q)}. {e(f)}</p></li>" for n, q, f in C.TERCEROS_SIN_COOKIES)
+    cuerpo = migas_html(migas) + f"""<section class="sec"><div class="envoltura angosto"><h1>Política de cookies</h1>
+<p>Las cookies son pequeños archivos que una web guarda en tu navegador. Aquí está la lista completa de lo que guarda o carga esta web.</p>
+<h2>Lo que usamos hoy</h2>
+<p>Esta web no usa cookies de analítica ni de publicidad. No carga el píxel de Meta, Google Analytics, TikTok, Hotjar, mapas ni videos incrustados.</p>
+<p>Solo guardamos en tu navegador lo necesario para que la web funcione:</p><ul class="lista">{filas}</ul>
+<h2>Servicios externos que no dejan cookies</h2><ul class="lista">{terceros}</ul>
+<h2>Si algún día usamos cookies de analítica o publicidad</h2>
+<p>No se cargarán hasta que aceptes. Verás un aviso con Aceptar, Rechazar y la opción de elegir por tipo, y esta lista se actualizará.</p>
+<h2>Cómo cambiar tu elección</h2>
+<p>Usa «Preferencias de cookies» en el pie de cualquier página. También puedes borrar las cookies y los datos del sitio desde la configuración de tu navegador.</p>
+<h2>Al agendar tu evaluación</h2>
+<p>El botón Agendar te lleva a panel-antu.hooku.pro, la página de reservas de la clínica. Esa página usa el píxel de Meta (cookie _fbp, dura 90 días) para medir los anuncios. Lo que pasa con tus datos está en la <a href="/política-de-privacidad/">Política de privacidad</a>.</p>
+<div class="acciones"><button type="button" class="btn--par" data-cookies>Preferencias de cookies</button></div>
+<p class="nota">Última actualización: 7 de diciembre de 2026.</p></div></section>"""
+    pagina("/política-de-cookies/", "Política de cookies | Clínica Antü", "Qué cookies y servicios externos usa la web de Clínica Antü y cómo cambiar tu elección.",
+           cuerpo, [migas_ld(migas)])
+
+
 def redireccion(ruta, destino):
     d = os.path.join(SALIDA, ruta.strip("/"))
     os.makedirs(d, exist_ok=True)
@@ -556,6 +579,7 @@ def main():
     pag_contacto()
     pag_faq()
     pag_privacidad()
+    pag_cookies()
     # Direcciones viejas de Wix que tienen visitas o enlaces.
     redireccion("/book-online/", C.RESERVA + "?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=book-online")
     redireccion("/proximamente/", "/")

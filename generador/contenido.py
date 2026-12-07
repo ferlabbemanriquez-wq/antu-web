@@ -333,3 +333,18 @@ EQUIPO = [
     ("Ortodoncista", "Ortodoncia invisible", "Lleva tu plan de alineadores con controles mensuales."),
     ("Kinesióloga", "Bienestar corporal", "Depilación láser, drenajes, reducción corporal y limpiezas faciales."),
 ]
+
+# ---------------------------------------------------------------- cookies
+# Lista real de lo que guarda o carga la web. Quien agregue un script de terceros debe sumarlo aquí
+# (y cargarlo con data-consentimiento, ver sitio.js) para que la Política de cookies diga la verdad.
+# (nombre, quién, tipo, para qué, cuánto dura)
+COOKIES = [
+    ("antu_consentimiento", "Clínica Antü", "Necesaria (almacenamiento local del navegador)",
+     "Recuerda si aceptaste o rechazaste las cookies de analítica y de publicidad.", "Hasta que la borres o cambies tu elección."),
+    ("antu_utm", "Clínica Antü", "Necesaria (almacenamiento de la pestaña)",
+     "Si llegaste desde un anuncio, guarda de qué anuncio vienes para pasarlo a la página de reserva.", "Se borra al cerrar la pestaña."),
+]
+# Servicios de terceros que se cargan sin dejar cookies.
+TERCEROS_SIN_COOKIES = [
+    ("Google Fonts", "Google", "Carga la letra de la web. Google recibe la dirección IP de tu conexión para enviarla. No deja cookies."),
+]

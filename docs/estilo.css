@@ -146,3 +146,18 @@ a { color: var(--violeta); }
 .agenda label { color: var(--violeta); font-weight: 500; }
 .agenda select { min-height: 48px; font: 400 var(--t3) Rubik, system-ui, sans-serif; padding: .5rem .75rem; border: 1px solid #B9AE9F; border-radius: 6px; background: var(--blanco); color: var(--violeta); }
 @media (min-width: 700px) { .agenda { grid-template-columns: 1fr auto; align-items: end; } .agenda label { grid-column: 1 / -1; } }
+
+/* Aviso de cookies: Aceptar y Rechazar con el mismo estilo; «Elegir por tipo» es enlace. */
+.cookies { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--blanco); border-top: 1px solid var(--linea);
+  box-shadow: 0 -4px 24px rgba(46, 39, 71, .08); padding: 1.25rem 0 calc(1rem + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto; }
+.cookies__tit { color: var(--violeta); font-weight: 500; margin-bottom: .25rem; }
+.cookies__tipos { border: 0; padding: 0; margin: 0 0 .5rem; }
+.cookies__tipos label { display: flex; gap: .75rem; align-items: center; min-height: 44px; }
+.cookies__tipos input { width: 1.25rem; height: 1.25rem; accent-color: var(--violeta); flex: none; }
+.cookies__botones { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
+.btn--par { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 8.5rem; padding: .75rem 1.25rem;
+  background: var(--blanco); color: var(--violeta); border: 2px solid var(--violeta); border-radius: 6px; font: 500 var(--t3) Rubik, system-ui, sans-serif; cursor: pointer; }
+.btn--par:hover { background: var(--marfil); }
+button.enlace, .pie__legal button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.pie__legal button { display: inline-flex; min-height: 44px; align-items: center; color: var(--gris); text-decoration: underline; }
+.cookies [hidden] { display: none !important; }
