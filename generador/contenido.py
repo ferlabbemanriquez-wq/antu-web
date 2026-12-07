@@ -6,6 +6,8 @@ SITIO = "https://www.clinicaantu.com"
 RESERVA = "https://panel-antu.hooku.pro/reserva"
 WHATSAPP = "56920957570"
 TELEFONO = "+56 9 2095 7570"
+# Botón flotante de WhatsApp de todas las páginas (Fernando 07-12).
+WHATSAPP_MENSAJE = "Hola, vengo de la web y quería información."
 CORREO = "info@clinicaantu.com"
 DIRECCION = "Los Conquistadores 2251, oficina 21, Providencia, Santiago"
 COMO_LLEGAR = "Cerca del metro Los Leones. No tenemos estacionamiento propio: se estaciona en la calle, a menos de una cuadra."
