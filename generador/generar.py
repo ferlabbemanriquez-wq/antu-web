@@ -170,11 +170,16 @@ def cabecera(actual=""):
     items = [("/tratamientos/", "Tratamientos"), ("/armonizacion-orofacial/", "Estética facial"), ("/odontologia/", "Odontología"),
              ("/nosotros/", "Nosotros"), ("/contacto/", "Contacto")]
     nav = "".join(f'<li><a href="{u}"{" aria-current=\"page\"" if u == actual else ""}>{n}</a></li>' for u, n in items)
+    # En Bienestar corporal se agenda por WhatsApp (sin evaluación): la cabecera lleva al mismo lugar.
+    if actual == "/bienestar-corporal/":
+        agendar_cab = f'<a class="btn btn--cab" href="{e(url_whatsapp("Hola, quiero agendar un tratamiento corporal (vi la web)."))}" data-evento="whatsapp">Agendar</a>'
+    else:
+        agendar_cab = f'<a class="btn btn--cab" href="{C.RESERVA}?utm_source=clinicaantu.com&amp;utm_medium=web&amp;utm_campaign=cabecera" data-evento="agendar">Agendar</a>'
     return f"""<a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="cab"><div class="envoltura cab__fila">
 <a class="cab__logo" href="/" aria-label="Clínica Antü: ir al inicio">{LOGO}</a>
 <nav aria-label="Principal"><details class="menu"><summary>Menú</summary><ul>{nav}</ul></details><ul class="menu__fijo">{nav}</ul></nav>
-<a class="btn btn--cab" href="{C.RESERVA}?utm_source=clinicaantu.com&amp;utm_medium=web&amp;utm_campaign=cabecera" data-evento="agendar">Agendar</a>
+{agendar_cab}
 </div></header>"""
 
 
