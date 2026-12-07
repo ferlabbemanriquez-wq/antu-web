@@ -3,6 +3,13 @@
 # Dental: solo evaluación presencial. Online solo lipopapada, rino, lifting e hilos.
 
 SITIO = "https://www.clinicaantu.com"
+# Mismo nombre, dirección y teléfono que la ficha de Google (NAP). El nombre corto se usa en la marca.
+NOMBRE = "Clínica Antü Estética y Dental"
+NOMBRE_CORTO = "Clínica Antü"
+CODIGO_POSTAL = "7520241"
+GEO = (-33.4177194, -70.6135092)
+FICHA_GOOGLE = "https://maps.google.com/?cid=13925023639383389150"
+AGENDAPRO = "https://agendapro.com/mp/cl/pl/clinica-antu-estetica-y-dental/223366"
 RESERVA = "https://panel-antu.hooku.pro/reserva"
 WHATSAPP = "56920957570"
 TELEFONO = "+56 9 2095 7570"
@@ -12,6 +19,7 @@ COMO_LLEGAR = "Cerca del metro Los Leones. No tenemos estacionamiento propio: se
 HORARIO = [("Lunes a viernes", "9:30 a 19:30"), ("Sábado", "9:30 a 14:00"), ("Domingo", "Cerrado")]
 SEREMI = "Resolución Sanitaria SEREMI RM N.º 005014 del 21-04-2021"
 INSTAGRAM = "https://www.instagram.com/clinicaantu/"
+PERFILES = [FICHA_GOOGLE, INSTAGRAM, AGENDAPRO]  # agregar Doctoralia cuando exista el perfil
 
 EVAL_ESTETICA = "Evaluación presencial $30.000, o $20.000 si la pagas al agendar con el link. Evaluación online por videollamada: $10.000."
 EVAL_PRESENCIAL = "Evaluación presencial $30.000, o $20.000 si la pagas al agendar con el link."
@@ -60,6 +68,22 @@ TRATAMIENTOS = [
         "nombre": "Lipopapada", "landing": "lipo-de-papada", "foto": "09", "frame": 3,
         "resumen": "Saca la grasa bajo el mentón y marca tu mandíbula, con anestesia local.",
         "casos": True,
+    },
+    {
+        "slug": "bichectomia", "cat": "armonizacion-orofacial", "t": "bichectomia", "online": False,
+        "nombre": "Bichectomía", "foto": None,
+        "resumen": "Retira parte de la grasa de las mejillas por dentro de la boca, con anestesia local.",
+        "h1": "Bichectomía en Providencia",
+        "lead": "Se retira parte de las bolsas de Bichat, la grasa de las mejillas, por un pequeño acceso dentro de la boca y con anestesia local. No deja cicatriz a la vista.",
+        "para": ["Sientes las mejillas llenas aunque no tengas sobrepeso.", "Quieres un rostro más definido en la zona media.", "Buscas un procedimiento ambulatorio."],
+        "no_para": ["Tu rostro ya es delgado: quitar grasa puede hacerlo ver más cansado con los años.", "Estás embarazada o dando lactancia."],
+        "datos": [("Local", "anestesia, procedimiento ambulatorio"), ("Por dentro", "de la boca: sin cicatriz a la vista"), ("Control", "con la doctora incluido")],
+        "faq": [
+            ("¿Qué es la bichectomía?", "Es retirar parte de las bolsas de Bichat, una grasa que está en las mejillas. Se hace por dentro de la boca, con anestesia local."),
+            ("¿Sirve en hombres?", "Sí. Se evalúa igual que en mujeres: lo que importa es cuánta grasa hay y cómo es tu rostro."),
+            ("¿Se puede hacer junto con la lipopapada?", "Se evalúan en la misma cita. La doctora te dice si conviene combinarlas o hacer solo una."),
+            ("¿Cuánto cuesta?", "Depende de tu caso. Te damos el valor exacto en la evaluación."),
+        ],
     },
     {
         "slug": "rinomodelacion-definitiva", "cat": "armonizacion-orofacial", "t": "rinodefinitiva", "online": True,
@@ -333,3 +357,72 @@ EQUIPO = [
     ("Ortodoncista", "Ortodoncia invisible", "Lleva tu plan de alineadores con controles mensuales."),
     ("Kinesióloga", "Bienestar corporal", "Depilación láser, drenajes, reducción corporal y limpiezas faciales."),
 ]
+
+
+# ---------------- SEO por tratamiento (07-12-2026) ----------------
+# titulo_seo: <title> con lo que se busca en Google Chile + Providencia (≤60 caracteres).
+# h1: en las landings reemplaza el titular (que pasa a ser bajada); precio: de qué depende el valor.
+# faq_extra: preguntas del autocompletado de Google. rel: tratamientos parecidos para enlazar.
+SEO = {
+    "lipopapada": dict(
+        titulo_seo="Lipopapada con anestesia local en Providencia | Antü",
+        h1="Lipopapada con anestesia local en Providencia",
+        precio="de la cantidad de grasa bajo el mentón y de cómo está tu piel",
+        faq_extra=[("¿Es lo mismo que la lipopapada enzimática o láser?", "No. Aquí se saca la grasa con una lipoaspiración pequeña bajo el mentón, con anestesia local y una sola vez. Las enzimáticas se aplican con inyecciones en varias sesiones. En la evaluación la doctora te dice qué te sirve."),
+                   ("¿Se puede hacer junto con la bichectomía?", "Se evalúan en la misma cita. La doctora te dice si conviene combinarlas.")],
+        rel=["bichectomia", "lifting-7-hilos", "bioestimuladores-de-colageno"]),
+    "bichectomia": dict(
+        titulo_seo="Bichectomía en Providencia, Santiago | Clínica Antü",
+        precio="de tu caso", rel=["lipopapada", "labios-y-armonizacion-facial", "botox"]),
+    "rinomodelacion-definitiva": dict(
+        titulo_seo="Rinomodelación definitiva con hilos en Providencia | Antü",
+        h1="Rinomodelación definitiva con hilos en Providencia",
+        precio="de cuántos hilos necesitas y de si tienes relleno previo",
+        faq_extra=[("¿Cuánto dura la rinomodelación definitiva?", "Entre 3 y 5 años, con el control anual y el retoque planificado cerca del tercer año."),
+                   ("¿Es lo mismo que la rinomodelación con ácido hialurónico?", "No. El ácido da volumen y se reabsorbe en meses. Los hilos sostienen y elevan, y no se reabsorben."),
+                   ("¿Achica la nariz?", "No. Cambia la forma, no el tamaño. Si buscas achicarla, te orientamos en la evaluación.")],
+        rel=["rinomodelacion-acido-hialuronico", "lifting-7-hilos", "labios-y-armonizacion-facial"]),
+    "lifting-7-hilos": dict(
+        titulo_seo="Lifting con hilos tensores (7 hilos) en Providencia | Antü",
+        h1="Lifting con hilos tensores en Providencia, sin cortar piel",
+        precio="de cuántas zonas hay que levantar: sien, pómulo o cuello",
+        faq_extra=[("¿Son hilos tensores?", "Sí, pero quirúrgicos: no se reabsorben. Por eso duran más que los hilos tensores reabsorbibles."),
+                   ("¿Para quién es?", "Para flacidez leve o moderada. Con flacidez muy severa la indicación es cirugía, y te lo decimos.")],
+        rel=["hilos-tensores", "bioestimuladores-de-colageno", "lipopapada"]),
+    "rinomodelacion-acido-hialuronico": dict(rel=["rinomodelacion-definitiva", "labios-y-armonizacion-facial"]),
+    "hilos-tensores": dict(rel=["lifting-7-hilos", "bioestimuladores-de-colageno"]),
+    "botox": dict(rel=["bioestimuladores-de-colageno", "labios-y-armonizacion-facial"]),
+    "labios-y-armonizacion-facial": dict(rel=["botox", "rinomodelacion-acido-hialuronico", "bichectomia"]),
+    "bioestimuladores-de-colageno": dict(rel=["hilos-tensores", "botox", "lifting-7-hilos"]),
+    "implantes-dentales": dict(
+        titulo_seo="Implantes dentales en Providencia | Clínica Antü",
+        h1="Implantes dentales en Providencia, planificados en digital",
+        precio="de cuántos dientes faltan, de tu hueso y de lo que va sobre el implante (corona, híbrida o prótesis con broche)",
+        faq_extra=[("¿Atienden implantes con FONASA o ISAPRE?", "Recibimos pacientes FONASA e ISAPRE, sin descuento por convenio. En la evaluación te explicamos las formas de pago."),
+                   ("¿Qué marcas de implantes usan?", "MIS y Straumann, marcas certificadas con repuestos en Chile.")],
+        rel=["rehabilitacion-oral", "diseno-de-sonrisa", "limpieza-y-periodoncia"]),
+    "diseno-de-sonrisa": dict(
+        titulo_seo="Diseño de sonrisa y carillas en Providencia | Antü",
+        h1="Diseño de sonrisa con carillas de resina en Providencia",
+        faq_extra=[("¿Diseño de sonrisa es lo mismo que carillas?", "No exactamente. El diseño de sonrisa es el plan de forma, tamaño y color que la doctora hace contigo; las carillas de resina son la forma más común de llevarlo a cabo.")],
+        rel=["cierre-de-troneras-y-diastemas", "ortodoncia-invisible", "implantes-dentales"]),
+    "cierre-de-troneras-y-diastemas": dict(
+        nombre="Cierre de troneras dentales y diastemas",
+        titulo_seo="Troneras dentales: cierre de espacios en Providencia | Antü",
+        h1="Cierre de troneras dentales y diastemas en Providencia",
+        faq_extra=[("¿Qué son las troneras dentales?", "Son los espacios en forma de triángulo negro entre los dientes, cerca de la encía. Los diastemas son separaciones entre dos dientes.")],
+        rel=["diseno-de-sonrisa", "ortodoncia-invisible", "limpieza-y-periodoncia"]),
+    "ortodoncia-invisible": dict(
+        nombre="Ortodoncia invisible e Invisalign",
+        titulo_seo="Ortodoncia invisible e Invisalign en Providencia | Antü",
+        h1="Ortodoncia invisible con alineadores e Invisalign en Providencia",
+        faq_extra=[("¿Trabajan con Invisalign?", "Sí. En la evaluación de ortodoncia vemos si te conviene Invisalign u otro sistema de alineadores, según tu caso."),
+                   ("¿La cubre FONASA o ISAPRE?", "Recibimos pacientes FONASA e ISAPRE, sin descuento por convenio. Te explicamos las formas de pago en la evaluación.")],
+        rel=["diseno-de-sonrisa", "cierre-de-troneras-y-diastemas"]),
+    "rehabilitacion-oral": dict(rel=["implantes-dentales", "diseno-de-sonrisa"]),
+    "limpieza-y-periodoncia": dict(rel=["cierre-de-troneras-y-diastemas", "implantes-dentales"]),
+    "extraccion-de-muelas-del-juicio": dict(rel=["urgencias-dentales", "limpieza-y-periodoncia"]),
+    "urgencias-dentales": dict(rel=["extraccion-de-muelas-del-juicio", "limpieza-y-periodoncia"]),
+}
+for _t in TRATAMIENTOS:
+    _t.update(SEO.get(_t["slug"], {}))

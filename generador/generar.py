@@ -144,7 +144,7 @@ def pie():
         "</ul></div>" for c in C.CATEGORIAS)
     horario = "".join(f"<li>{d}: {h}</li>" for d, h in C.HORARIO)
     return f"""<footer class="pie"><div class="envoltura pie__grilla">
-<div><p class="pie__tit">Clínica Antü</p><address>{e(C.DIRECCION)}<br>
+<div><p class="pie__tit">{e(C.NOMBRE)}</p><address>{e(C.DIRECCION)}<br>
 <a href="tel:+56920957570">{C.TELEFONO}</a><br><a href="mailto:{C.CORREO}">{C.CORREO}</a></address>
 <ul>{horario}</ul><p>{e(C.SEREMI)}</p></div>{listas}
 </div><div class="envoltura pie__legal"><a href="/nosotros/">Nosotros</a> · <a href="/faq/">Preguntas frecuentes</a> ·
@@ -161,16 +161,24 @@ def faq_ld(preguntas):
         {"@type": "Question", "name": p, "acceptedAnswer": {"@type": "Answer", "text": r}} for p, r in preguntas]}
 
 
+DRA_ID = C.SITIO + "/nosotros/#dra-carla-labbe"
 CLINICA_LD = {
-    "@type": ["MedicalClinic", "Dentist"], "@id": C.SITIO + "/#clinica", "name": "Clínica Antü",
+    "@type": ["MedicalClinic", "Dentist"], "@id": C.SITIO + "/#clinica", "name": C.NOMBRE, "alternateName": C.NOMBRE_CORTO,
     "url": C.SITIO + "/", "telephone": C.TELEFONO, "email": C.CORREO,
     "image": C.SITIO + "/img/doctora-1-800.webp", "logo": C.SITIO + "/logo.svg",
-    "address": {"@type": "PostalAddress", "streetAddress": "Los Conquistadores 2251, oficina 21",
+    "address": {"@type": "PostalAddress", "streetAddress": "Los Conquistadores 2251, oficina 21", "postalCode": C.CODIGO_POSTAL,
                 "addressLocality": "Providencia", "addressRegion": "Región Metropolitana", "addressCountry": "CL"},
+    "geo": {"@type": "GeoCoordinates", "latitude": C.GEO[0], "longitude": C.GEO[1]},
+    "hasMap": C.FICHA_GOOGLE,
     "openingHoursSpecification": [
         {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:30", "closes": "19:30"},
         {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:30", "closes": "14:00"}],
-    "sameAs": [C.INSTAGRAM],
+    "employee": {"@id": DRA_ID},
+    "sameAs": C.PERFILES,
+}
+DRA_LD = {
+    "@type": "Person", "@id": DRA_ID, "name": C.DOCTORA["nombre"], "jobTitle": C.DOCTORA["rol"],
+    "alumniOf": "Universidad del Desarrollo", "worksFor": {"@id": C.SITIO + "/#clinica"}, "url": C.SITIO + "/nosotros/",
 }
 
 
@@ -189,7 +197,7 @@ PAGINAS = []
 
 def pagina(ruta, titulo, descripcion, cuerpo, ld=None, actual="", imagen="doctora-1-800", fijo=""):
     ld = ld or []
-    grafo = json.dumps({"@context": "https://schema.org", "@graph": [CLINICA_LD] + ld}, ensure_ascii=False)
+    grafo = json.dumps({"@context": "https://schema.org", "@graph": [CLINICA_LD, DRA_LD] + ld}, ensure_ascii=False)
     url = C.SITIO + quote(ruta)
     doc = f"""<!doctype html>
 <html lang="es-CL"><head><meta charset="utf-8">
@@ -256,6 +264,34 @@ def items_html(items, clase="lista"):
     return f'<ul class="{clase}">' + "".join(filas) + "</ul>" if filas else ""
 
 
+AGENDA_CORTA = ("La Dra. Carla Labbé evalúa, trata y controla a cada paciente ella misma. Por eso su agenda es corta. "
+                "Los días y horas libres los ves al agendar. La evaluación es la única forma de partir.")
+CATS_TRAT = {t["slug"]: t for t in C.TRATAMIENTOS}
+
+
+def bloque_precio(t, faq):
+    """Responde «precio» (lo más buscado) sin publicar la cifra del tratamiento."""
+    if t.get("canal") == "whatsapp":
+        return "", faq
+    base = next((r for p, r in faq if p.startswith("¿Cuánto cuesta")), "")
+    faq = [(p, r) for p, r in faq if not p.startswith("¿Cuánto cuesta")]
+    depende = f"El valor depende {t['precio']}." if t.get("precio") else base
+    return (f'<section class="sec sec--alt"><div class="envoltura angosto"><p class="etiqueta">Valor</p><h2>{e(t["nombre"])}: ¿cuánto cuesta?</h2>'
+            f'<p>{e(depende)} No publicamos un precio único porque cada caso es distinto. En tu evaluación la doctora revisa tu caso y te da '
+            f'el valor exacto y las formas de pago: débito, crédito o cuotas.</p><p class="nota">{e(nota_eval(t))}</p>'
+            f'<div class="acciones">{cta_de(t)}</div></div></section>'), faq
+
+
+def bloque_relacionados(t):
+    rel = [CATS_TRAT[r] for r in t.get("rel", []) if r in CATS_TRAT]
+    if not rel:
+        return ""
+    items = "".join(f'<li><p><a class="enlace" href="/{r["cat"]}/{r["slug"]}/">{e(r["nombre"])}</a>: {e(r["resumen"])}</p></li>' for r in rel)
+    quien = (f'<p>Te atiende la {enlace(C.DOCTORA["nombre"], "/nosotros/")}, cirujana dentista de la Universidad del Desarrollo, '
+             f'en {e(C.DIRECCION)}.</p>') if t["cat"] != "bienestar-corporal" else ""
+    return f'<section class="sec"><div class="envoltura angosto"><p class="etiqueta">También te puede interesar</p><h2>Tratamientos parecidos</h2><ul class="lista">{items}</ul>{quien}</div></section>'
+
+
 def render_landing(t):
     secs = LANDINGS[t["landing"]]["clase"]["secciones"]
     out, alterna = [], False
@@ -268,10 +304,15 @@ def render_landing(t):
         if tipo == "portada":
             wa = enlace(s["boton2"]["texto"] or "Escríbenos por WhatsApp",
                         url_whatsapp(f"Hola, vi la página de {t['nombre'].lower()} en clinicaantu.com y quiero saber si soy candidata."))
-            out.append(f"""<section class="portada"><div class="envoltura portada__grilla"><div>{eti}<h1>{e(s['titulo'])}</h1>
+            h1 = t.get("h1") or s["titulo"]
+            bajada = f"<p><strong>{e(s['titulo'])}</strong></p>" if t.get("h1") else ""
+            out.append(f"""<section class="portada"><div class="envoltura portada__grilla"><div>{eti}<h1>{e(h1)}</h1>{bajada}
 {parrafos(s['texto'])}<div class="acciones">{primario}{wa}</div><p class="nota">{e(s['nota'])}</p></div>
 {img('trat-' + t['slug'], 'La Dra. Carla Labbé explica ' + t['nombre'].lower(), 'portada__foto', 'eager')}</div></section>""")
             continue
+        if s.get("titulo") == "La doctora atiende pocos días a la semana":
+            # Regla 06-12: los horarios de la doctora salen de DentalSoft; nunca días fijos en la web.
+            s = dict(s, titulo="La doctora atiende a pocas pacientes", texto=AGENDA_CORTA)
         alterna = not alterna
         clase = "sec sec--alt" if alterna else "sec"
         cab = f"{eti}<h2>{e(s['titulo'])}</h2>" if s.get("titulo") else eti
@@ -329,8 +370,7 @@ def render_ficha(t):
 <section class="sec sec--alt"><div class="envoltura angosto"><h2 class="oculto">En corto</h2>{datos}</div></section>
 <section class="sec"><div class="envoltura angosto"><p class="etiqueta">Antes de agendar</p><h2>¿Es para ti?</h2>{pq}</div></section>
 <section class="sec sec--alt"><div class="envoltura angosto"><p class="etiqueta">{eval_titulo}</p><h2>Una cita para saber qué te sirve</h2>
-<ol class="pasos">{pasos_eval(t)}</ol><div class="acciones">{cta_de(t)}</div></div></section>
-{faq_html(t['faq'])}"""
+<ol class="pasos">{pasos_eval(t)}</ol><div class="acciones">{cta_de(t)}</div></div></section>"""
 
 
 def pag_tratamiento(t):
@@ -341,14 +381,16 @@ def pag_tratamiento(t):
         seo = LANDINGS[t["landing"]]["clase"]["seo"]
         titulo, desc = seo["titulo"], limpiar(seo["descripcion"])
         cuerpo = render_landing(t)
-        faq = [("¿Cuánto cuesta la evaluación?", nota_eval(t)),
-               ("¿Por qué no publican el precio del tratamiento?", "Depende de tu caso. En la evaluación te damos el valor exacto y las formas de pago.")]
-        cuerpo += faq_html(faq)
+        faq = [("¿Cuánto cuesta la evaluación?", nota_eval(t))] + t.get("faq_extra", [])
+        precio, _ = bloque_precio(t, [])
     else:
         titulo = f"{t['nombre']} en Providencia | Clínica Antü"
         desc = f"{t['resumen']} Agenda tu evaluación en Providencia."
-        faq = t["faq"]
         cuerpo = render_ficha(t)
+        precio, faq = bloque_precio(t, t["faq"])
+        faq = faq + t.get("faq_extra", [])
+    titulo = t.get("titulo_seo") or titulo
+    cuerpo += precio + faq_html(faq) + bloque_relacionados(t)
     ld = [migas_ld(migas), faq_ld(faq), {
         "@type": "MedicalWebPage", "name": titulo, "url": C.SITIO + quote(ruta), "about": {"@type": "MedicalProcedure", "name": t["nombre"]},
         "provider": {"@id": C.SITIO + "/#clinica"}}]
@@ -524,12 +566,33 @@ def redireccion(ruta, destino):
         f'<meta http-equiv="refresh" content="0; url={e(destino)}"><title>Clínica Antü</title><a href="{e(destino)}">Continuar</a>')
 
 
+def llms(f):
+    """Resumen en texto para buscadores con IA (ChatGPT, Perplexity, Gemini)."""
+    f.write(f"# {C.NOMBRE}\n\n> Clínica dental y de estética facial en Providencia, Santiago de Chile. "
+            f"La Dra. Carla Labbé evalúa, trata y controla a cada paciente.\n\n")
+    f.write(f"- Dirección: {C.DIRECCION} (cerca del metro Los Leones)\n- Teléfono y WhatsApp: {C.TELEFONO}\n")
+    f.write("- Horario: " + "; ".join(f"{d} {h}" for d, h in C.HORARIO) + "\n")
+    f.write(f"- Evaluación: {C.EVAL_ESTETICA} Lo dental se evalúa solo en la clínica. No publicamos precios de tratamientos.\n")
+    f.write("- FONASA e ISAPRE: se reciben, sin descuento por convenio.\n")
+    f.write(f"- Agendar: {C.RESERVA}\n\n")
+    for c in C.CATEGORIAS:
+        f.write(f"## {c['nombre_largo']}\n\n")
+        for t in C.TRATAMIENTOS:
+            if t["cat"] == c["slug"]:
+                f.write(f"- [{t['nombre']}]({C.SITIO}/{c['slug']}/{t['slug']}/): {t['resumen']}\n")
+        f.write("\n")
+    f.write(f"## Más\n\n- [Nosotros]({C.SITIO}/nosotros/)\n- [Contacto]({C.SITIO}/contacto/)\n- [Preguntas frecuentes]({C.SITIO}/faq/)\n")
+
+
 def archivos_fijos():
     shutil.copy(os.path.join(AQUI, "estilo.css"), SALIDA)
     shutil.copy(os.path.join(AQUI, "sitio.js"), SALIDA)
     logo = LOGO.replace('class="logo" ', 'xmlns="http://www.w3.org/2000/svg" ')
     open(os.path.join(SALIDA, "logo.svg"), "w", encoding="utf-8").write(logo)
-    open(os.path.join(SALIDA, "CNAME"), "w").write("www.clinicaantu.com\n")
+    open(os.path.join(SALIDA, ".nojekyll"), "w").write("")
+    if os.environ.get("ANTU_DOMINIO") == "1":  # recién cuando el DNS de Wix apunte a GitHub Pages
+        open(os.path.join(SALIDA, "CNAME"), "w").write("www.clinicaantu.com\n")
+    llms(open(os.path.join(SALIDA, "llms.txt"), "w", encoding="utf-8"))
     open(os.path.join(SALIDA, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {C.SITIO}/sitemap.xml\n")
     urls = "".join(f"<url><loc>{C.SITIO}{quote(r)}</loc></url>" for r in PAGINAS)
     open(os.path.join(SALIDA, "sitemap.xml"), "w", encoding="utf-8").write(
