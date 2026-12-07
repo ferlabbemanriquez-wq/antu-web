@@ -1,4 +1,11 @@
 document.documentElement.classList.add('js');
+// Menú del celular: se cierra al elegir, al tocar fuera o con Escape.
+document.querySelectorAll('details.menu').forEach(function (m) {
+  function cerrar() { m.open = false; }
+  m.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', cerrar); });
+  document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) cerrar(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { cerrar(); m.querySelector('summary').focus(); } });
+});
 // Pestañas de tratamientos.
 document.querySelectorAll('.pestanas').forEach(function (p) {
   var tabs = p.querySelectorAll('[role=tab]'), panes = p.querySelectorAll('[role=tabpanel]');
@@ -8,6 +15,7 @@ document.querySelectorAll('.pestanas').forEach(function (p) {
     t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var n = (i + d + tabs.length) % tabs.length; ver(n); tabs[n].focus(); } });
   });
   ver(0);
+  p.classList.add('lista');
 });
 // Selector «¿Qué te interesa?»: va directo a la reserva de ese tratamiento.
 document.querySelectorAll('[data-agenda]').forEach(function (f) {

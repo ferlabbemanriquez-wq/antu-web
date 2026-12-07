@@ -1,5 +1,6 @@
 /* Clínica Antü. Colores de la web original: marfil 60 %, durazno/blanco 30 %, dorado 10 % (solo lo que se toca).
    Tres tamaños de letra: --t1 título, --t2 subtítulo, --t3 texto. */
+@font-face { font-family: Rubik; font-style: normal; font-weight: 300 500; font-display: swap; src: url(/fuente/rubik-latin.woff2) format("woff2"); }
 :root {
   --marfil: #F7F2EA; --durazno: #FFFFFF; --blanco: #FFFFFF;
   --violeta: #2E2747; --gris: #55565A; --oro: #E7AE58; --oro-osc: #8A5D17; --linea: #E8DED2;
@@ -139,10 +140,11 @@ a { color: var(--violeta); }
   color: var(--violeta); font: 500 var(--t3) Rubik, system-ui, sans-serif; cursor: pointer; }
 .pestanas__lista button[aria-selected="true"] { background: var(--violeta); color: var(--blanco); border-color: var(--violeta); }
 .pestanas__lista { display: none; } .js .pestanas__lista { display: flex; }
-.js .panel[hidden] { display: none; } .js .panel__tit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.panel { margin-bottom: 1.5rem; }
+.js .panel[hidden], .js .pestanas:not(.lista) .panel ~ .panel { display: none; } .js .panel__tit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.panel { margin-bottom: 1.5rem; } .panel__tit { font-size: var(--t2); }
 /* Selector de agenda */
 .agenda { display: grid; gap: .75rem; margin: 1.5rem 0 1rem; background: var(--marfil); padding: 1.25rem; border-radius: 16px; }
 .agenda label { color: var(--violeta); font-weight: 500; }
-.agenda select { min-height: 48px; font: 400 var(--t3) Rubik, system-ui, sans-serif; padding: .5rem .75rem; border: 1px solid #B9AE9F; border-radius: 6px; background: var(--blanco); color: var(--violeta); }
-@media (min-width: 700px) { .agenda { grid-template-columns: 1fr auto; align-items: end; } .agenda label { grid-column: 1 / -1; } }
+.agenda select, .agenda .btn { width: 100%; min-width: 0; max-width: 100%; }
+.agenda select { min-height: 48px; font: 400 var(--t3) Rubik, system-ui, sans-serif; padding: .5rem .75rem; border: 1px solid #8C8173; border-radius: 6px; background: var(--blanco); color: var(--violeta); }
+@media (min-width: 700px) { .agenda .btn { width: auto; } .agenda { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .agenda label { grid-column: 1 / -1; } }
