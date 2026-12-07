@@ -137,6 +137,19 @@ def cta_de(t, texto="Agendar mi evaluación"):
     return boton(texto, url_reserva(t), "agendar")
 
 
+def enlace_de(t, texto):
+    """Misma acción que el botón principal, pero rebajada a enlace (para el medio de la página)."""
+    if t.get("canal") == "whatsapp":
+        return enlace(texto, url_whatsapp(f"Hola, quiero agendar {t['nombre'].lower()} (vi la web)."))
+    return enlace(texto, url_reserva(t))
+
+
+def cierre_simple(boton_html, nota="", titulo="¿Lista para agendar?"):
+    """Banda final con el mismo botón principal de arriba de la página."""
+    n = f'<p class="nota">{e(nota)}</p>' if nota else ""
+    return f'<section class="cierre"><div class="envoltura angosto"><h2>{e(titulo)}</h2><div class="acciones">{boton_html}</div>{n}</div></section>'
+
+
 def nota_eval(t):
     if t.get("canal") == "whatsapp":
         return "Te respondemos por WhatsApp con horarios y valores."
@@ -307,13 +320,14 @@ def render_landing(t):
         if not s.get("visible") or s["tipo"] in ("aviso", "testimonios"):
             continue
         tipo = s["tipo"]
-        primario = cta_de(t, s["boton"]["texto"] or "Agendar mi evaluación") if s["boton"]["accion"] == "reserva" else ""
+        # Un solo botón principal por página: dorado arriba y abajo; en el medio, enlace con su texto.
+        primario = enlace_de(t, s["boton"]["texto"] or "Agendar mi evaluación") if s["boton"]["accion"] == "reserva" else ""
         eti = f'<p class="etiqueta">{e(s["etiqueta"])}</p>' if s.get("etiqueta") else ""
         if tipo == "portada":
             wa = enlace(s["boton2"]["texto"] or "Escríbenos por WhatsApp",
                         url_whatsapp(f"Hola, vi la página de {t['nombre'].lower()} en clinicaantu.com y quiero saber si soy candidata."))
             out.append(f"""<section class="portada"><div class="envoltura portada__grilla"><div>{eti}<h1>{e(s['titulo'])}</h1>
-{parrafos(s['texto'])}<div class="acciones">{primario}{wa}</div><p class="nota">{e(s['nota'])}</p></div>
+{parrafos(s['texto'])}<div class="acciones">{cta_de(t)}{wa}</div><p class="nota">{e(s['nota'])}</p></div>
 {img('trat-' + t['slug'], None, 'portada__foto', 'eager')}</div></section>""")
             continue
         alterna = not alterna
@@ -416,7 +430,8 @@ def pag_categoria(c):
 <h1>{e(c['h1'])}</h1><p>{e(c['intro'])}</p><div class="acciones">{primario}</div><p class="nota">{e(nota)}</p></div>
 {img(c['foto'], None, 'portada__foto', 'eager')}</div></section>
 <section class="sec sec--alt"><div class="envoltura"><h2>Elige tu tratamiento</h2><ul class="tarjetas">{''.join(tarjeta_trat(t) for t in ts)}</ul></div></section>
-{faq_html(C.FAQ_GENERAL[:5])}"""
+{faq_html(C.FAQ_GENERAL[:5])}
+{cierre_simple(primario, nota)}"""
     pagina(ruta, c["titulo_seo"], c["descripcion"], cuerpo, [migas_ld(migas), faq_ld(C.FAQ_GENERAL[:5])], ruta, c["foto"] + "-800")
 
 
@@ -481,7 +496,7 @@ def pag_inicio():
 <ul class="lista"><li><p><strong>Para quién:</strong> todas las pacientes, y la única opción en tratamientos dentales.</p></li><li><p><strong>Dónde:</strong> en la clínica, Providencia.</p></li><li><p><strong>Incluye:</strong> diagnóstico, tu plan, el valor exacto y las formas de pago.</p></li></ul></div>
 <div class="col"><h3>Evaluación online</h3><p class="etiqueta">$10.000 por videollamada</p>
 <ul class="lista"><li><p><strong>Para quién:</strong> quienes viven en regiones, en lipopapada, rinomodelación, lifting e hilos.</p></li><li><p><strong>Dónde:</strong> desde tu casa.</p></li><li><p><strong>Incluye:</strong> saber si eres candidata antes de viajar.</p></li></ul></div></div>
-<div class="acciones">{boton('Agendar mi evaluación', '#agenda', 'agendar')}</div></div></section>
+<div class="acciones">{enlace('Ver horarios y agendar', '#agenda')}</div></div></section>
 
 <section class="sec sec--alt"><div class="envoltura"><p class="etiqueta">El equipo</p><h2>Con nombre, cara y trayectoria.</h2><ul class="grilla3 equipo">{equipo}</ul></div></section>
 
@@ -503,7 +518,8 @@ def pag_inicio():
 def pag_tratamientos():
     migas = [("Inicio", "/"), ("Tratamientos", "/tratamientos/")]
     cuerpo = f"""{migas_html(migas)}<section class="portada"><div class="envoltura"><p class="etiqueta">Tratamientos</p>
-<h1>Todos los tratamientos de Antü.</h1><p>Elige tu área. Cada tratamiento tiene su página con todo lo que necesitas saber y su botón para agendar.</p></div></section>
+<h1>Todos los tratamientos de Antü.</h1><p>Elige tu área. Cada tratamiento tiene su página con todo lo que necesitas saber y su botón para agendar.</p>
+<div class="acciones">{boton('Agendar mi evaluación', '#agenda', 'agendar')}</div></div></section>
 <section class="sec sec--alt"><div class="envoltura">{tabs_tratamientos('trat', 'h2', 'eager')}</div></section>
 <section class="sec" id="agenda"><div class="envoltura angosto"><p class="etiqueta">El siguiente paso</p><h2>Agenda tu evaluación aquí.</h2>{selector_agenda('tratamientos')}
 <p class="nota">{e(C.EVAL_ESTETICA)} Lo dental se evalúa solo en la clínica.</p></div></section>"""
@@ -525,7 +541,8 @@ def pag_nosotros():
 <p>La acompaña un equipo con ortodoncista y kinesióloga.</p></div></section>
 <section class="sec"><div class="envoltura angosto"><p class="etiqueta">Autorización sanitaria</p><h2>Salas certificadas por la SEREMI</h2>
 <p>Contamos con autorización de la SEREMI de Salud RM para box dental y estético, toma de radiografías y esterilización.</p>
-<p>{e(C.SEREMI)}. Directora técnica: {e(C.DOCTORA['nombre'])}.</p></div></section>"""
+<p>{e(C.SEREMI)}. Directora técnica: {e(C.DOCTORA['nombre'])}.</p></div></section>
+{cierre_simple(boton('Agendar mi evaluación', C.RESERVA + '?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=nosotros', 'agendar'), C.EVAL_ESTETICA)}"""
     pagina("/nosotros/", "Nosotros | Clínica Antü, Providencia", "Conoce a la Dra. Carla Labbé y las salas certificadas por la SEREMI de Clínica Antü en Providencia.",
            cuerpo, [migas_ld([("Inicio", "/"), ("Nosotros", "/nosotros/")])], "/nosotros/", "doctora-3-800")
 
@@ -539,14 +556,16 @@ def pag_contacto():
 <div class="acciones">{boton('Agendar mi evaluación', C.RESERVA + '?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=contacto', 'agendar')}{enlace('Escribir por WhatsApp', url_whatsapp('Hola, tengo una consulta (vi la web).'))}</div></div></section>
 <section class="sec sec--alt"><div class="envoltura angosto dos"><div><h2>Dirección</h2><address><p>{e(C.DIRECCION)}</p></address><p>{e(C.COMO_LLEGAR)}</p>
 <p>{enlace('Abrir en Google Maps', mapa)}</p></div><div><h2>Horario</h2><ul class="lista">{horario}</ul>
-<p><a class="enlace" href="tel:+56920957570">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>"""
+<p><a class="enlace" href="tel:+56920957570">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>
+{cierre_simple(boton('Agendar mi evaluación', C.RESERVA + '?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=contacto', 'agendar'), C.EVAL_ESTETICA)}"""
     pagina("/contacto/", "Contacto y horario | Clínica Antü, Providencia", "Dirección, horario, teléfono y WhatsApp de Clínica Antü en Los Conquistadores 2251, Providencia.",
            cuerpo, [migas_ld([("Inicio", "/"), ("Contacto", "/contacto/")])], "/contacto/")
 
 
 def pag_faq():
     cuerpo = migas_html([("Inicio", "/"), ("Preguntas frecuentes", "/faq/")]) + \
-        f'<section class="portada"><div class="envoltura angosto"><p class="etiqueta">Ayuda</p><h1>Preguntas frecuentes</h1><p>Lo que más nos preguntan antes de agendar.</p></div></section>' + \
+        f'<section class="portada"><div class="envoltura angosto"><p class="etiqueta">Ayuda</p><h1>Preguntas frecuentes</h1><p>Lo que más nos preguntan antes de agendar.</p>' + \
+        f'<div class="acciones">{boton("Agendar mi evaluación", C.RESERVA + "?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=faq", "agendar")}</div></div></section>' + \
         faq_html(C.FAQ_GENERAL, "Antes de tu evaluación") + \
         f'<section class="cierre"><div class="envoltura angosto"><h2>¿Lista para agendar?</h2><div class="acciones">{boton("Agendar mi evaluación", C.RESERVA + "?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=faq", "agendar")}</div></div></section>'
     pagina("/faq/", "Preguntas frecuentes | Clínica Antü", "Valor de la evaluación, formas de pago, FONASA e ISAPRE, estacionamiento y horario de Clínica Antü.",
