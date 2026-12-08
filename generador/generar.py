@@ -92,6 +92,15 @@ def url_whatsapp(texto):
     return f"https://wa.me/{C.WHATSAPP}?text={quote(texto)}"
 
 
+ICONO_WA = ('<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3c.2-.5.2-1 .2-1.1-.1-.1-.2-.2-.4-.3Z"/></svg>')
+
+
+def whatsapp_flotante():
+    """Botón de WhatsApp de todas las páginas. Va después del botón fijo para subir cuando ese aparece."""
+    return (f'<a class="wa-flotante" href="{e(url_whatsapp(C.WHATSAPP_MENSAJE))}" target="_blank" rel="noopener" '
+            f'data-evento="whatsapp" aria-label="Escribir por WhatsApp">{ICONO_WA}<span>WhatsApp</span></a>')
+
+
 def boton(texto, href, evento=""):
     ev = f' data-evento="{e(evento)}"' if evento else ""
     return f'<a class="btn" href="{e(href)}"{ev}>{e(texto)}</a>'
@@ -218,7 +227,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, ld=None, actual="", imagen="doctor
 </head><body>
 {cabecera(actual)}
 <main id="contenido">{cuerpo}</main>
-{pie()}{fijo}
+{pie()}{fijo}{whatsapp_flotante()}
 <script src="/sitio.js" defer></script>
 </body></html>"""
     destino = os.path.join(SALIDA, ruta.strip("/"), "index.html") if ruta != "/" else os.path.join(SALIDA, "index.html")
@@ -600,7 +609,7 @@ def archivos_fijos():
     no = f"""<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Página no encontrada | Clínica Antü</title><link rel="stylesheet" href="/estilo.css"></head><body>{cabecera()}
 <main id="contenido"><section class="portada"><div class="envoltura angosto"><h1>Esta página ya no existe</h1><p>La web de la clínica cambió. Busca tu tratamiento desde el inicio.</p>
-<div class="acciones">{boton('Ir al inicio', '/')}</div></div></section></main>{pie()}</body></html>"""
+<div class="acciones">{boton('Ir al inicio', '/')}</div></div></section></main>{pie()}{whatsapp_flotante()}</body></html>"""
     open(os.path.join(SALIDA, "404.html"), "w", encoding="utf-8").write(no)
 
 
