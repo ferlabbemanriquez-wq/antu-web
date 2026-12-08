@@ -530,14 +530,17 @@ def pag_nosotros():
 
 def pag_contacto():
     horario = "".join(f"<li><p><strong>{d}:</strong> {h}</p></li>" for d, h in C.HORARIO)
-    mapa = "https://www.google.com/maps/search/?api=1&query=" + quote("Clínica Antü, " + C.DIRECCION)
+    mapa = "https://www.google.com/maps?output=embed&hl=es&q=" + quote(C.NOMBRE + ", " + C.DIRECCION)
     cuerpo = f"""{migas_html([('Inicio', '/'), ('Contacto', '/contacto/')])}
 <section class="portada"><div class="envoltura angosto"><p class="etiqueta">Contacto</p><h1>Cómo llegar y cómo agendar</h1>
 <p>La forma más rápida es agendar en línea: eliges el tratamiento, el día y la hora en un minuto.</p>
 <div class="acciones">{boton('Agendar mi evaluación', C.RESERVA + '?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=contacto', 'agendar')}{enlace('Escribir por WhatsApp', url_whatsapp('Hola, tengo una consulta (vi la web).'))}</div></div></section>
 <section class="sec sec--alt"><div class="envoltura angosto dos"><div><h2>Dirección</h2><address><p>{e(C.DIRECCION)}</p></address><p>{e(C.COMO_LLEGAR)}</p>
-<p>{enlace('Abrir en Google Maps', mapa)}</p></div><div><h2>Horario</h2><ul class="lista">{horario}</ul>
-<p><a class="enlace" href="tel:+56920957570">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>"""
+<p>{enlace('Ver nuestra ficha en Google: reseñas y cómo llegar', C.FICHA_GOOGLE)}</p></div><div><h2>Horario</h2><ul class="lista">{horario}</ul>
+<p><a class="enlace" href="tel:+56920957570">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>
+<section class="sec"><div class="envoltura"><h2>Mapa</h2>
+<div class="mapa" data-mapa="{e(mapa)}"><p>El mapa lo entrega Google y puede guardar cookies suyas, por eso se carga solo si lo pides.</p>
+<div class="acciones"><button class="enlace" type="button" data-mapa-cargar>Mostrar el mapa de Google</button>{enlace('Abrir la ficha en Google Maps', C.FICHA_GOOGLE)}</div></div></div></section>"""
     pagina("/contacto/", "Contacto y horario | Clínica Antü, Providencia", "Dirección, horario, teléfono y WhatsApp de Clínica Antü en Los Conquistadores 2251, Providencia.",
            cuerpo, [migas_ld([("Inicio", "/"), ("Contacto", "/contacto/")])], "/contacto/")
 
@@ -597,10 +600,15 @@ def archivos_fijos():
     urls = "".join(f"<url><loc>{C.SITIO}{quote(r)}</loc></url>" for r in PAGINAS)
     open(os.path.join(SALIDA, "sitemap.xml"), "w", encoding="utf-8").write(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+    # GitHub Pages sirve docs/404.html con código 404 de verdad para cualquier dirección que no exista.
     no = f"""<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Página no encontrada | Clínica Antü</title><link rel="stylesheet" href="/estilo.css"></head><body>{cabecera()}
-<main id="contenido"><section class="portada"><div class="envoltura angosto"><h1>Esta página ya no existe</h1><p>La web de la clínica cambió. Busca tu tratamiento desde el inicio.</p>
-<div class="acciones">{boton('Ir al inicio', '/')}</div></div></section></main>{pie()}</body></html>"""
+<meta name="robots" content="noindex"><title>Esta página no existe | Clínica Antü</title><link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500&amp;display=swap"><link rel="stylesheet" href="/estilo.css"></head><body>{cabecera()}
+<main id="contenido"><section class="portada"><div class="envoltura angosto"><p class="etiqueta">Error 404</p><h1>Esta página no existe</h1>
+<p>Puede que el enlace esté mal escrito o que la página se haya movido. Desde la portada encuentras todos los tratamientos; si buscas algo en particular, escríbenos.</p>
+<div class="acciones">{boton('Ir a la portada', '/')}{enlace('Ir a contacto', '/contacto/')}</div></div></section></main>{pie()}
+<script src="/sitio.js" defer></script></body></html>"""
     open(os.path.join(SALIDA, "404.html"), "w", encoding="utf-8").write(no)
 
 
