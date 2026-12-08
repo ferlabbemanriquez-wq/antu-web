@@ -428,3 +428,83 @@ SEO = {
 }
 for _t in TRATAMIENTOS:
     _t.update(SEO.get(_t["slug"], {}))
+
+# ---------------------------------------------------------------- cookies
+# Lista real de lo que guarda o carga la web. Quien agregue un script de terceros debe sumarlo aquí
+# (y cargarlo con data-consentimiento, ver sitio.js) para que la Política de cookies diga la verdad.
+# (nombre, quién, tipo, para qué, cuánto dura)
+COOKIES = [
+    ("antu_consentimiento", "Clínica Antü", "Necesaria (almacenamiento local del navegador)",
+     "Recuerda si aceptaste o rechazaste las cookies de analítica y de publicidad.", "Hasta que la borres o cambies tu elección."),
+    ("antu_utm", "Clínica Antü", "Necesaria (almacenamiento de la pestaña)",
+     "Si llegaste desde un anuncio, guarda de qué anuncio vienes para pasarlo a la página de reserva.", "Se borra al cerrar la pestaña."),
+]
+# Servicios de terceros que se cargan sin dejar cookies.
+TERCEROS_SIN_COOKIES = []  # La letra Rubik ya se sirve desde la propia web (sin Google Fonts).
+
+
+# ---------------------------------------------------------------- title y descripción (Vara web, 08-12-2026)
+# Ajustados al largo que pide Google (title 50–60, descripción 140–160) sin cambiar lo que dicen.
+# None deja el que arma el generador. Clave = ruta pública.
+META = {
+    "/": (None,
+        "Implantes, diseño de sonrisa, lipopapada, rinomodelación y lifting con hilos en Providencia. Agenda tu evaluación con la Dra. Carla Labbé en Clínica Antü."),
+    "/armonizacion-orofacial/": ("Estética facial y armonización en Providencia | Clínica Antü", None),
+    "/armonizacion-orofacial/bichectomia/": (None,
+        "Bichectomía en Providencia: retira parte de la grasa de las mejillas por dentro de la boca, con anestesia local. Agenda tu evaluación con la Dra. Carla Labbé."),
+    "/armonizacion-orofacial/bioestimuladores-de-colageno/": (None,
+        "Bioestimuladores de colágeno que mejoran la calidad de la piel y la flacidez inicial: Sculptra, Ultracol y skinbooster. Agenda tu evaluación en Providencia."),
+    "/armonizacion-orofacial/botox/": (None,
+        "Botox en Providencia: suaviza las arrugas de frente, entrecejo y patas de gallo con toxina botulínica. Agenda tu evaluación con la Dra. Carla Labbé."),
+    "/armonizacion-orofacial/hilos-tensores/": (None,
+        "Hilos tensores reabsorbibles que tensan la piel en flacidez leve, como paso intermedio antes del lifting. Agenda tu evaluación con la Dra. Carla Labbé."),
+    "/armonizacion-orofacial/labios-y-armonizacion-facial/": ("Labios y armonización con ácido hialurónico | Clínica Antü",
+        "Ácido hialurónico para dar volumen y forma natural a labios, pómulos, mentón y mandíbula. Agenda tu evaluación con la Dra. Carla Labbé en Providencia."),
+    "/armonizacion-orofacial/lifting-7-hilos/": (None,
+        "Lifting con 7 hilos: levanta sien, pómulo y cuello con hilos quirúrgicos, sin cortar piel. Agenda tu evaluación con la Dra. Carla Labbé en Providencia."),
+    "/armonizacion-orofacial/lipopapada/": (None,
+        "Saca la grasa bajo el mentón y marca tu mandíbula en un procedimiento ambulatorio con anestesia local. Agenda tu evaluación con la Dra. Carla Labbé."),
+    "/armonizacion-orofacial/rinomodelacion-acido-hialuronico/": ("Rinomodelación con ácido hialurónico, Providencia | Antü",
+        "Rinomodelación con ácido hialurónico: corrige una joroba leve o una punta caída al instante, sin cirugía. Agenda tu evaluación con la Dra. Carla Labbé."),
+    "/armonizacion-orofacial/rinomodelacion-definitiva/": (None,
+        "Rinomodelación definitiva: dorso más recto y punta más fina con hilos quirúrgicos, sin quirófano. Agenda tu evaluación con la Dra. Carla Labbé en Providencia."),
+    "/bienestar-corporal/": ("Depilación láser y tratamientos corporales | Clínica Antü",
+        "Depilación láser, reducción corporal, drenaje linfático y limpieza facial profunda con kinesióloga en Clínica Antü, Providencia. Agenda por WhatsApp."),
+    "/bienestar-corporal/depilacion-laser/": (None,
+        "Depilación láser Trilaser en Providencia: depilación definitiva para hombres y mujeres, por zonas. Agenda por WhatsApp en Clínica Antü, Los Conquistadores 2251."),
+    "/bienestar-corporal/drenaje-linfatico/": ("Drenaje linfático en Providencia, Santiago | Clínica Antü",
+        "Drenaje linfático en Providencia: desinflama y acompaña la recuperación después de un procedimiento. Agenda por WhatsApp en Clínica Antü, Providencia."),
+    "/bienestar-corporal/limpieza-facial-profunda/": (None,
+        "Limpieza facial profunda que saca impurezas y exceso de grasa para una piel limpia y luminosa. Agenda por WhatsApp en Clínica Antü, Providencia."),
+    "/bienestar-corporal/reduccion-corporal/": (None,
+        "Reducción corporal en Providencia: reduce talla o marca músculo con HIFEM y láser 6D. Agenda por WhatsApp en Clínica Antü, Los Conquistadores 2251."),
+    "/contacto/": ("Contacto, dirección y horario | Clínica Antü, Providencia",
+        "Dirección, horario, teléfono y WhatsApp de Clínica Antü en Los Conquistadores 2251, oficina 21, Providencia. Escríbenos o agenda tu evaluación en línea."),
+    "/faq/": ("Preguntas frecuentes antes de agendar | Clínica Antü",
+        "Preguntas frecuentes de Clínica Antü: valor de la evaluación, formas de pago, FONASA e ISAPRE, estacionamiento y horario. Todo antes de agendar en Providencia."),
+    "/nosotros/": ("Nosotros: Dra. Carla Labbé y equipo | Clínica Antü",
+        "Conoce a la Dra. Carla Labbé, directora técnica, y las salas certificadas por la SEREMI de Clínica Antü en Providencia. Odontología y estética facial."),
+    "/odontologia/": ("Dentista en Providencia: implantes y sonrisa | Clínica Antü", None),
+    "/odontologia/cierre-de-troneras-y-diastemas/": (None,
+        "Cierre de troneras dentales y diastemas: cierra los espacios negros o separaciones entre dientes con resina. Agenda tu evaluación en Providencia."),
+    "/odontologia/diseno-de-sonrisa/": (None,
+        "Diseño de sonrisa con carillas de resina que mejoran la forma y el color de tus dientes. Agenda tu evaluación con la Dra. Carla Labbé en Providencia."),
+    "/odontologia/extraccion-de-muelas-del-juicio/": ("Extracción de muelas del juicio, Providencia | Clínica Antü",
+        "Extracción de muelas del juicio: cirugía de terceros molares y de dientes fracturados. Agenda tu evaluación presencial en Clínica Antü, Providencia."),
+    "/odontologia/implantes-dentales/": ("Implantes dentales en Providencia, Santiago | Clínica Antü",
+        "Implantes dentales MIS y Straumann, planificados en digital por la Dra. Carla Labbé. Agenda tu evaluación presencial en Clínica Antü, Providencia."),
+    "/odontologia/limpieza-y-periodoncia/": (None,
+        "Limpieza dental, destartraje y cuidado de encías para no perder dientes. Agenda tu evaluación presencial en Clínica Antü, Los Conquistadores 2251, Providencia."),
+    "/odontologia/ortodoncia-invisible/": (None,
+        "Ortodoncia invisible: alineadores transparentes e Invisalign que ordenan tus dientes sin brackets. Agenda tu evaluación presencial en Clínica Antü, Providencia."),
+    "/odontologia/rehabilitacion-oral/": ("Coronas, prótesis y rehabilitación oral | Clínica Antü",
+        "Coronas, carillas de porcelana y prótesis para recuperar la función y la estética de tus dientes. Agenda tu evaluación presencial en Clínica Antü, Providencia."),
+    "/odontologia/urgencias-dentales/": ("Urgencias dentales en Providencia, Santiago | Clínica Antü",
+        "Urgencias dentales en Providencia: dolor, infecciones y dientes rotos, con atención el mismo día según agenda. Escríbenos o agenda en Clínica Antü."),
+    "/política-de-cookies/": ("Política de cookies de la web | Clínica Antü, Providencia",
+        "Política de cookies de Clínica Antü: qué guarda la web en tu navegador, qué servicios externos usa y cómo cambiar tu elección en cualquier momento."),
+    "/política-de-privacidad/": ("Política de privacidad y datos personales | Clínica Antü",
+        "Política de privacidad de Clínica Antü: qué datos personales recopilamos, para qué los usamos y cómo los protegemos, conforme a la Ley N.º 19.628 de Chile."),
+    "/tratamientos/": (None,
+        "Todos los tratamientos de Clínica Antü en Providencia: estética facial, odontología y bienestar corporal, con la Dra. Carla Labbé. Agenda tu evaluación."),
+}

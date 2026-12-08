@@ -130,13 +130,26 @@ def whatsapp_flotante():
             f'data-evento="whatsapp" aria-label="Escribir por WhatsApp">{ICONO_WA}<span>WhatsApp</span></a>')
 
 
+def evento_de(href):
+    """Nombre del evento de analítica según adónde lleva el enlace (vacío si no se mide)."""
+    if href.startswith("tel:"):
+        return "llamar"
+    if "wa.me/" in href:
+        return "whatsapp"
+    if href.startswith(C.RESERVA):
+        return "agendar"
+    return ""
+
+
 def boton(texto, href, evento=""):
-    ev = f' data-evento="{e(evento)}"' if evento else ""
-    return f'<a class="btn" href="{e(href)}"{ev}>{e(texto)}</a>'
+    evento = evento or evento_de(href) or "boton"
+    return f'<a class="btn" href="{e(href)}" data-evento="{e(evento)}">{e(texto)}</a>'
 
 
 def enlace(texto, href):
-    return f'<a class="enlace" href="{e(href)}">{e(texto)}</a>'
+    evento = evento_de(href)
+    ev = f' data-evento="{evento}"' if evento else ""
+    return f'<a class="enlace" href="{e(href)}"{ev}>{e(texto)}</a>'
 
 
 def cta_de(t, texto="Agendar mi evaluación"):
@@ -201,10 +214,11 @@ def pie():
     horario = "".join(f"<li>{d}: {h}</li>" for d, h in C.HORARIO)
     return f"""<footer class="pie"><div class="envoltura pie__grilla">
 <div><p class="pie__tit">{e(C.NOMBRE)}</p><address>{e(C.DIRECCION)}<br>
-<a href="tel:+56920957570">{C.TELEFONO}</a><br><a href="mailto:{C.CORREO}">{C.CORREO}</a></address>
+<a href="tel:+56920957570" data-evento="llamar">{C.TELEFONO}</a><br><a href="mailto:{C.CORREO}">{C.CORREO}</a></address>
 <ul>{horario}</ul><p>{e(C.SEREMI)}</p></div>{listas}
 </div><div class="envoltura pie__legal"><a href="/nosotros/">Nosotros</a> · <a href="/faq/">Preguntas frecuentes</a> ·
-<a href="/política-de-privacidad/">Política de privacidad</a> · <a href="{C.INSTAGRAM}" rel="noopener">Instagram</a></div></footer>"""
+<a href="/política-de-privacidad/">Política de privacidad</a> · <a href="/política-de-cookies/">Política de cookies</a> ·
+<button type="button" data-cookies>Preferencias de cookies</button> · <a href="{C.INSTAGRAM}" rel="noopener">Instagram</a></div></footer>"""
 
 
 def faq_html(preguntas, titulo="Preguntas frecuentes"):
@@ -270,6 +284,8 @@ CABEZA_COMUN = f"""<link rel="icon" href="/favicon.ico" sizes="48x48">
 
 
 def pagina(ruta, titulo, descripcion, cuerpo, ld=None, actual="", imagen="doctora-1-800", fijo=""):
+    nuevo_titulo, nueva_desc = C.META.get(ruta, (None, None))
+    titulo, descripcion = nuevo_titulo or titulo, nueva_desc or descripcion
     ld = ld or []
     grafo = json.dumps({"@context": "https://schema.org", "@graph": [CLINICA_LD, DRA_LD] + ld}, ensure_ascii=False)
     url = C.SITIO + quote(ruta)
@@ -612,7 +628,7 @@ def pag_contacto():
 <div class="acciones">{boton('Agendar mi evaluación', C.RESERVA + '?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=contacto', 'agendar')}{enlace('Escribir por WhatsApp', url_whatsapp('Hola, tengo una consulta (vi la web).'))}</div></div></section>
 <section class="sec sec--alt"><div class="envoltura angosto dos"><div><h2>Dirección</h2><address><p>{e(C.DIRECCION)}</p></address><p>{e(C.COMO_LLEGAR)}</p>
 <p>{enlace('Abrir en Google Maps', mapa)}</p></div><div><h2>Horario</h2><ul class="lista">{horario}</ul>
-<p><a class="enlace" href="tel:+56920957570">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>
+<p><a class="enlace" href="tel:+56920957570" data-evento="llamar">{C.TELEFONO}</a><br><a class="enlace" href="mailto:{C.CORREO}">{C.CORREO}</a></p></div></div></section>
 {cierre_simple(boton('Agendar mi evaluación', C.RESERVA + '?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=contacto', 'agendar'), C.EVAL_ESTETICA)}"""
     pagina("/contacto/", "Contacto y horario | Clínica Antü, Providencia", "Dirección, horario, teléfono y WhatsApp de Clínica Antü en Los Conquistadores 2251, Providencia.",
            cuerpo, [migas_ld([("Inicio", "/"), ("Contacto", "/contacto/")])], "/contacto/")
@@ -633,6 +649,28 @@ def pag_privacidad():
     cuerpo = migas_html([("Inicio", "/"), ("Política de privacidad", "/política-de-privacidad/")]) + \
         '<section class="sec"><div class="envoltura angosto"><h1>Política de privacidad</h1>' + "".join(f"<p>{e(p)}</p>" for p in texto) + "</div></section>"
     pagina("/política-de-privacidad/", "Política de privacidad | Clínica Antü", "Cómo Clínica Antü recopila, usa y protege tus datos personales.", cuerpo)
+
+
+def pag_cookies():
+    migas = [("Inicio", "/"), ("Política de cookies", "/política-de-cookies/")]
+    filas = "".join(f"<li><h3>{e(n)}</h3><p>{e(t)}. De {e(q)}. {e(f)} Duración: {e(d)}</p></li>" for n, q, t, f, d in C.COOKIES)
+    terceros = "".join(f"<li><h3>{e(n)}</h3><p>De {e(q)}. {e(f)}</p></li>" for n, q, f in C.TERCEROS_SIN_COOKIES)
+    cuerpo = migas_html(migas) + f"""<section class="sec"><div class="envoltura angosto"><h1>Política de cookies</h1>
+<p>Las cookies son pequeños archivos que una web guarda en tu navegador. Aquí está la lista completa de lo que guarda o carga esta web.</p>
+<h2>Lo que usamos hoy</h2>
+<p>Esta web no usa cookies de analítica ni de publicidad. No carga el píxel de Meta, Google Analytics, TikTok, Hotjar, mapas ni videos incrustados.</p>
+<p>Solo guardamos en tu navegador lo necesario para que la web funcione:</p><ul class="lista">{filas}</ul>
+{"<h2>Servicios externos que no dejan cookies</h2><ul class=" + chr(34) + "lista" + chr(34) + ">" + terceros + "</ul>" if terceros else ""}
+<h2>Si algún día usamos cookies de analítica o publicidad</h2>
+<p>No se cargarán hasta que aceptes. Verás un aviso con Aceptar, Rechazar y la opción de elegir por tipo, y esta lista se actualizará.</p>
+<h2>Cómo cambiar tu elección</h2>
+<p>Usa «Preferencias de cookies» en el pie de cualquier página. También puedes borrar las cookies y los datos del sitio desde la configuración de tu navegador.</p>
+<h2>Al agendar tu evaluación</h2>
+<p>El botón Agendar te lleva a panel-antu.hooku.pro, la página de reservas de la clínica. Esa página usa el píxel de Meta (cookie _fbp, dura 90 días) para medir los anuncios. Lo que pasa con tus datos está en la <a href="/política-de-privacidad/">Política de privacidad</a>.</p>
+<div class="acciones"><button type="button" class="btn--par" data-cookies>Preferencias de cookies</button></div>
+<p class="nota">Última actualización: 7 de diciembre de 2026.</p></div></section>"""
+    pagina("/política-de-cookies/", "Política de cookies | Clínica Antü", "Qué cookies y servicios externos usa la web de Clínica Antü y cómo cambiar tu elección.",
+           cuerpo, [migas_ld(migas)])
 
 
 def redireccion(ruta, destino):
@@ -709,6 +747,7 @@ def main():
     pag_contacto()
     pag_faq()
     pag_privacidad()
+    pag_cookies()
     # Direcciones viejas de Wix que tienen visitas o enlaces.
     redireccion("/book-online/", C.RESERVA + "?utm_source=clinicaantu.com&utm_medium=web&utm_campaign=book-online")
     redireccion("/proximamente/", "/")
