@@ -38,3 +38,14 @@ document.querySelectorAll('[data-agenda]').forEach(function (f) {
     a.href = u.toString();
   });
 })();
+// Mapa de Google en contacto: es de un tercero, así que solo se carga cuando la visita lo pide.
+document.querySelectorAll('[data-mapa]').forEach(function (m) {
+  var b = m.querySelector('[data-mapa-cargar]');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = m.getAttribute('data-mapa'); f.title = 'Mapa de Clínica Antü en Google Maps';
+    f.width = 600; f.height = 400; f.setAttribute('allowfullscreen', ''); f.referrerPolicy = 'no-referrer-when-downgrade';
+    m.textContent = ''; m.appendChild(f); m.classList.add('mapa--cargado');
+  });
+});

@@ -146,6 +146,10 @@ a { color: var(--violeta); }
 .agenda label { color: var(--violeta); font-weight: 500; }
 .agenda select { min-height: 48px; font: 400 var(--t3) Rubik, system-ui, sans-serif; padding: .5rem .75rem; border: 1px solid #B9AE9F; border-radius: 6px; background: var(--blanco); color: var(--violeta); }
 @media (min-width: 700px) { .agenda { grid-template-columns: 1fr auto; align-items: end; } .agenda label { grid-column: 1 / -1; } }
+.mapa{min-height:280px;padding:24px;border:1px solid rgba(85,86,90,.25);border-radius:12px}
+.mapa--cargado{padding:0;border:0}
+.mapa iframe{display:block;width:100%;height:clamp(280px,50vw,420px);border:0;border-radius:12px}
+button.enlace{background:none;border:0;padding:0;font:inherit;cursor:pointer;min-height:44px}
 
 /* Botón flotante de WhatsApp (todas las páginas). Abajo a la derecha; sube cuando aparece el botón fijo
    del celular y se esconde mientras se ve el aviso de cookies, para no tapar nada. Verde oscuro: contraste 5:1 con blanco. */
